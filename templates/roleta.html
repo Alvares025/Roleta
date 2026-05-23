@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roleta de Prêmios</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;700;900&display=swap');
+
+  :root {
+    --amber:  #F5A000;
+    --amber2: #E07800;
+    --amber3: #FFB733;
+    --bg:     #FFF8EE;
+    --text2:  #6B4200;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    overflow: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(ellipse at 15% 10%, rgba(245,160,0,0.10) 0%, transparent 60%),
+      radial-gradient(ellipse at 85% 90%, rgba(224,120,0,0.08) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  header {
+    text-align: center;
+    padding: 0.8rem 1rem 0.4rem;
+    margin-bottom: 1.4rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  header h1 {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    letter-spacing: 4px;
+    color: var(--amber2);
+    line-height: 1;
+  }
+
+  .roulette-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .wheel-container {
+    position: relative;
+    width: 580px;
+    height: 580px;
+  }
+
+  .pointer {
+    position: absolute;
+    top: -20px; left: 50%;
+    transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 18px solid transparent;
+    border-right: 18px solid transparent;
+    border-top: 42px solid var(--amber2);
+    filter: drop-shadow(0 3px 10px rgba(224,120,0,0.5));
+    z-index: 10;
+  }
+
+  canvas#wheel {
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 7px var(--amber),
+      0 0 0 12px rgba(245,160,0,0.18),
+      0 10px 40px rgba(224,120,0,0.22);
+  }
+
+  .center-btn {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #fff 0%, var(--amber3) 55%, var(--amber2) 100%);
+    border: 4px solid #fff;
+    box-shadow: 0 0 20px rgba(245,160,0,0.7), inset 0 2px 5px rgba(255,255,255,0.8);
+    z-index: 5;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+
+  .center-btn:hover { transform: translate(-50%, -50%) scale(1.12); }
+
+  /* Botões ocultos */
+  #btn-girar        { display: none; }
+  #btn-resetar-fixo { display: none; }
+
+  /* Loading */
+  #loading {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    gap: 1rem;
+  }
+
+  #loading.oculto { display: none; }
+
+  .spinner {
+    width: 52px; height: 52px;
+    border: 5px solid var(--amber3);
+    border-top-color: var(--amber2);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #loading p { color: var(--text2); font-weight: 700; font-size: 1rem; }
+
+  /* Modal */
+  @keyframes fadeIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+
+  #modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(80,40,0,0.55);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #modal.show { display: flex; animation: fadeIn 0.3s ease; }
+
+  .modal-box {
+    background: #fff;
+    border: 2px solid var(--amber);
+    border-radius: 24px;
+    padding: 2.5rem 3rem;
+    text-align: center;
+    max-width: 440px;
+    width: 90%;
+    box-shadow: 0 8px 48px rgba(224,120,0,0.25);
+  }
+
+  .modal-box .emoji { font-size: 3.2rem; }
+  .modal-box .m-label { font-family:'Bebas Neue',cursive; font-size:0.95rem; letter-spacing:3px; color:var(--text2); margin:0.6rem 0 0.2rem; }
+  .modal-box .m-cliente { font-family:'Bebas Neue',cursive; font-size:2.4rem; color:var(--amber2); letter-spacing:2px; line-height:1.1; }
+  .modal-box .m-sep { font-size:1.2rem; color:var(--amber); margin:0.4rem 0; }
+  .modal-box .m-premio { font-size:1.2rem; font-weight:700; color:#1A0F00; margin-bottom:1.6rem; }
+
+  .modal-box button {
+    padding: 0.75rem 2.5rem;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.3rem;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, var(--amber2), var(--amber));
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+
+  .modal-box button:hover { transform: scale(1.05); }
+
+  /* Sem inscritos */
+  #sem-clientes {
+    display: none;
+    text-align: center;
+    padding: 3rem 2rem;
+    color: var(--text2);
+  }
+
+  #sem-clientes .big { font-size: 3rem; margin-bottom: 0.8rem; }
+  #sem-clientes h2 { font-family:'Bebas Neue',cursive; font-size:1.8rem; color:var(--amber2); letter-spacing:2px; margin-bottom:0.5rem; }
+</style>
+</head>
+<body>
+
+<div id="loading">
+  <div class="spinner"></div>
+  <p>Carregando inscritos...</p>
+</div>
+
+<header>
+  <h1>Roleta de Prêmios</h1>
+</header>
+
+<div class="roulette-wrap" id="roulette-wrap">
+  <div class="wheel-container">
+    <div class="pointer"></div>
+    <canvas id="wheel" width="580" height="580"></canvas>
+    <div class="center-btn" onclick="girar()"></div>
+  </div>
+  <button id="btn-girar" onclick="girar()">▶ GIRAR</button>
+</div>
+
+<div id="sem-clientes">
+  <div class="big">📋</div>
+  <h2>Sem inscritos</h2>
+  <p>Nenhum cliente cadastrado ainda.</p>
+</div>
+
+<!-- Modal do vencedor -->
+<div id="modal">
+  <div class="modal-box">
+    <div class="emoji">🏆</div>
+    <div class="m-label">PARABÉNS!</div>
+    <div class="m-cliente" id="modal-cliente"></div>
+    <div class="m-sep">▼</div>
+    <div class="m-premio" id="modal-premio"></div>
+    <button onclick="fecharModal()">CONTINUAR</button>
+  </div>
+</div>
+
+<!-- Botão oculto (mantido no DOM mas invisível) -->
+<button id="btn-resetar-fixo" onclick="resetar()">↩ Reiniciar</button>
+
+<script>
+const CORES_SETOR = [
+  '#E07800','#F5A000','#C45E00','#FFB733',
+  '#D46800','#E89000','#B84500','#FFC04D',
+];
+
+let CLIENTES_ORIG = [];
+let PREMIOS_ORIG  = [];
+let premios       = [];
+let sorteados     = [];
+let girando       = false;
+let anguloAtual   = 0;
+
+const canvas = document.getElementById('wheel');
+const ctx    = canvas.getContext('2d');
+const CX = canvas.width  / 2;
+const CY = canvas.height / 2;
+const R  = CX - 8;
+
+// ── Carregar dados ────────────────────────────────────────────────────────────
+
+async function carregarDados() {
+  try {
+    const res  = await fetch('/api/clientes');
+    const data = await res.json();
+
+    CLIENTES_ORIG = data.clientes;
+    PREMIOS_ORIG  = data.premios;
+    premios       = [...PREMIOS_ORIG];
+
+    document.getElementById('loading').classList.add('oculto');
+
+    if (CLIENTES_ORIG.length === 0) {
+      document.getElementById('roulette-wrap').style.display = 'none';
+      document.getElementById('sem-clientes').style.display  = 'block';
+    } else {
+      desenharRoleta();
+    }
+  } catch(e) {
+    document.getElementById('loading').innerHTML =
+      '<p style="color:#dc2626">Erro ao carregar dados. Recarregue a página.</p>';
+  }
+}
+
+// ── Desenho ───────────────────────────────────────────────────────────────────
+
+function desenharRoleta() {
+  const n = premios.length;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (n === 0) return;
+
+  const fatia = (Math.PI * 2) / n;
+
+  for (let i = 0; i < n; i++) {
+    const inicio = anguloAtual + i * fatia - Math.PI / 2;
+    const fim    = inicio + fatia;
+
+    // Setor
+    ctx.beginPath();
+    ctx.moveTo(CX, CY);
+    ctx.arc(CX, CY, R, inicio, fim);
+    ctx.closePath();
+    ctx.fillStyle = CORES_SETOR[i % CORES_SETOR.length];
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Texto VERTICAL (radial, de dentro para fora)
+    const angMeio = inicio + fatia / 2;
+    ctx.save();
+    ctx.translate(CX, CY);
+    ctx.rotate(angMeio);              // aponta para o centro do setor
+    ctx.translate(R * 0.62, 0);      // avança ao longo do raio
+    ctx.rotate(Math.PI / 2);         // vira 90° → texto vertical
+    ctx.fillStyle = '#ffffff';
+    const fontSize = n <= 6 ? 14 : n <= 10 ? 12 : 10;
+    ctx.font = `bold ${fontSize}px Nunito`;
+    ctx.textAlign    = 'center';
+    ctx.textBaseline = 'middle';
+    const label = premios[i].length > 12 ? premios[i].slice(0, 11) + '…' : premios[i];
+    ctx.fillText(label, 0, 0);
+    ctx.restore();
+  }
+
+  // Aro externo
+  ctx.beginPath();
+  ctx.arc(CX, CY, R, 0, Math.PI * 2);
+  ctx.strokeStyle = '#F5A000';
+  ctx.lineWidth   = 6;
+  ctx.stroke();
+}
+
+// ── Girar ─────────────────────────────────────────────────────────────────────
+
+function girar() {
+  if (girando || sorteados.length >= CLIENTES_ORIG.length || sorteados.length >= premios.length) return;
+
+  girando = true;
+
+  const n     = premios.length;
+  const fatia = (Math.PI * 2) / n;
+
+  const disponiveis = [];
+  for (let i = 0; i < n; i++) {
+    if (!sorteados.some(s => s.idx === i)) disponiveis.push(i);
+  }
+  const sorteadoIdx = disponiveis[Math.floor(Math.random() * disponiveis.length)];
+
+  const voltas     = 5 + Math.floor(Math.random() * 4);
+  const alvoAngulo = -(sorteadoIdx * fatia) - fatia / 2;
+  const totalGiro  = voltas * Math.PI * 2 + ((alvoAngulo - anguloAtual) % (Math.PI * 2));
+  const duracao    = 4000 + Math.random() * 1500;
+  const tsInicio   = performance.now();
+  const anguloBase = anguloAtual;
+
+  function animar(agora) {
+    const t    = Math.min((agora - tsInicio) / duracao, 1);
+    const ease = 1 - Math.pow(1 - t, 4);
+    anguloAtual = anguloBase + totalGiro * ease;
+    desenharRoleta();
+
+    if (t < 1) {
+      requestAnimationFrame(animar);
+    } else {
+      anguloAtual = anguloBase + totalGiro;
+      girando     = false;
+      revelarVencedor(sorteadoIdx);
+    }
+  }
+
+  requestAnimationFrame(animar);
+}
+
+// ── Revelar e registrar no admin ──────────────────────────────────────────────
+
+function revelarVencedor(idx) {
+  const cliente = CLIENTES_ORIG[sorteados.length];
+  const premio  = premios[idx];
+
+  sorteados.push({ idx, cliente });
+
+  // Envia para o admin aparecer na lista de sorteados
+  fetch('/api/registrar-sorteado', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ nome: cliente, premio: premio })
+  }).catch(() => {});
+
+  document.getElementById('modal-cliente').textContent = cliente;
+  document.getElementById('modal-premio').textContent  = premio;
+  document.getElementById('modal').classList.add('show');
+
+  desenharRoleta();
+}
+
+function fecharModal() {
+  document.getElementById('modal').classList.remove('show');
+}
+
+// ── Resetar ───────────────────────────────────────────────────────────────────
+
+function resetar() {
+  if (!confirm('Reiniciar o sorteio?')) return;
+  sorteados   = [];
+  anguloAtual = 0;
+  desenharRoleta();
+}
+
+// ── Teclado ───────────────────────────────────────────────────────────────────
+
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' || e.code === 'Enter') {
+    e.preventDefault();
+    if (document.getElementById('modal').classList.contains('show')) {
+      fecharModal();
+    } else {
+      girar();
+    }
+  }
+});
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+carregarDados();
+</script>
+</body>
+</html>

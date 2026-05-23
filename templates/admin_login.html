@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin – Login</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;700&display=swap');
+  :root { --amber:#F5A000; --amber2:#E07800; --bg:#FFF8EE; --text2:#6B4200; --border:#F0D09A; }
+  *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); font-family:'Nunito',sans-serif; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:1rem; }
+  .card { background:#fff; border:1.5px solid var(--border); border-radius:20px; padding:2.2rem 2.5rem; max-width:360px; width:100%; box-shadow:0 6px 32px rgba(224,120,0,0.10); text-align:center; }
+  h1 { font-family:'Bebas Neue',cursive; font-size:1.8rem; letter-spacing:3px; color:var(--amber2); margin-bottom:0.3rem; }
+  p { color:var(--text2); font-size:0.88rem; margin-bottom:1.6rem; }
+  input[type="password"] { width:100%; padding:0.8rem 1rem; border:1.5px solid var(--border); border-radius:10px; font-family:'Nunito',sans-serif; font-size:1rem; background:var(--bg); outline:none; margin-bottom:1rem; }
+  input:focus { border-color:var(--amber); box-shadow:0 0 0 3px rgba(245,160,0,0.15); }
+  button { width:100%; padding:0.8rem; font-family:'Bebas Neue',cursive; font-size:1.3rem; letter-spacing:2px; background:linear-gradient(135deg,var(--amber2),var(--amber)); color:#fff; border:none; border-radius:10px; cursor:pointer; }
+  button:hover { opacity:0.92; }
+  .erro { background:#fff7ed; border:1px solid var(--amber); border-radius:8px; padding:0.6rem 1rem; color:var(--amber2); font-weight:700; font-size:0.88rem; margin-bottom:1rem; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>🔒 Admin</h1>
+  <p>Área restrita — insira a senha</p>
+  {% if erro %}<div class="erro">{{ erro }}</div>{% endif %}
+  <form method="POST">
+    <input type="password" name="senha" placeholder="Senha" autofocus required>
+    <button type="submit">ENTRAR</button>
+  </form>
+</div>
+</body>
+</html>

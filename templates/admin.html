@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin – Inscritos</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700&display=swap');
+  :root { --amber:#F5A000; --amber2:#E07800; --amber3:#FFB733; --bg:#FFF8EE; --bg2:#FFF2DC; --text:#1A0F00; --text2:#6B4200; --border:#F0D09A; }
+  *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); font-family:'Nunito',sans-serif; color:var(--text); min-height:100vh; padding:2rem 1.5rem 4rem; }
+
+  .top { display:flex; align-items:center; justify-content:space-between; margin-bottom:2rem; flex-wrap:wrap; gap:1rem; }
+  h1 { font-family:'Bebas Neue',cursive; font-size:2rem; letter-spacing:3px; color:var(--amber2); }
+  h2 { font-family:'Bebas Neue',cursive; font-size:1.4rem; letter-spacing:2px; color:var(--amber2); margin-bottom:1rem; }
+
+  .actions { display:flex; gap:0.8rem; flex-wrap:wrap; }
+  .btn { padding:0.55rem 1.2rem; border-radius:10px; font-family:'Nunito',sans-serif; font-weight:700; font-size:0.88rem; cursor:pointer; border:none; text-decoration:none; display:inline-flex; align-items:center; gap:0.4rem; transition:opacity 0.15s; }
+  .btn:hover { opacity:0.85; }
+  .btn-amber  { background:linear-gradient(135deg,var(--amber2),var(--amber)); color:#fff; }
+  .btn-ghost  { background:transparent; border:1.5px solid var(--border); color:var(--text2); }
+  .btn-danger { background:#fee2e2; color:#dc2626; border:1.5px solid #fca5a5; }
+  .btn-sm     { padding:0.3rem 0.8rem; font-size:0.78rem; border-radius:7px; }
+
+  .stats { display:flex; gap:1rem; margin-bottom:1.5rem; flex-wrap:wrap; }
+  .stat-card { background:#fff; border:1.5px solid var(--border); border-radius:14px; padding:1rem 1.4rem; min-width:140px; }
+  .stat-card .num { font-family:'Bebas Neue',cursive; font-size:2.2rem; color:var(--amber2); line-height:1; }
+  .stat-card .lbl { font-size:0.8rem; color:var(--text2); }
+
+  .search-bar { margin-bottom:1rem; }
+  .search-bar input { width:100%; max-width:380px; padding:0.7rem 1rem; border:1.5px solid var(--border); border-radius:10px; font-family:'Nunito',sans-serif; font-size:0.95rem; background:var(--bg); outline:none; }
+  .search-bar input:focus { border-color:var(--amber); }
+
+  table { width:100%; border-collapse:collapse; background:#fff; border-radius:16px; overflow:hidden; box-shadow:0 2px 16px rgba(224,120,0,0.07); }
+  thead { background:linear-gradient(135deg,var(--amber2),var(--amber)); color:#fff; }
+  thead th { padding:0.85rem 1.2rem; text-align:left; font-size:0.85rem; letter-spacing:1px; font-weight:700; }
+  tbody tr { border-bottom:1px solid var(--border); transition:background 0.15s; }
+  tbody tr:hover { background:var(--bg2); }
+  tbody tr:last-child { border-bottom:none; }
+  td { padding:0.7rem 1.2rem; font-size:0.92rem; }
+  td.num-col { color:var(--text2); font-size:0.8rem; width:40px; }
+  td.tel-col { color:var(--text2); font-size:0.85rem; font-family:monospace; }
+  td.date-col { color:var(--text2); font-size:0.8rem; }
+  td.action-col { width:80px; text-align:right; }
+  td.premio-col { font-weight:700; color:var(--amber2); }
+
+  .empty { text-align:center; padding:2rem; color:var(--text2); font-size:0.9rem; }
+
+  .section { margin-top:2.5rem; }
+
+  .danger-zone { margin-top:2rem; padding:1.2rem 1.4rem; background:#fff; border:1.5px solid #fca5a5; border-radius:14px; display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+  .danger-zone p { font-size:0.88rem; color:#dc2626; font-weight:700; }
+  .danger-zone span { font-size:0.78rem; color:#6b7280; font-weight:400; display:block; }
+
+  /* Link secreto — oculto por padrão */
+  .link-secreto { margin-bottom:1.5rem; }
+  .link-secreto summary { cursor:pointer; font-size:0.82rem; font-weight:700; color:var(--text2); list-style:none; display:inline-flex; align-items:center; gap:6px; padding:0.4rem 0.9rem; border:1px solid var(--border); border-radius:20px; user-select:none; }
+  .link-secreto summary::-webkit-details-marker { display:none; }
+  .link-secreto summary:hover { border-color:var(--amber); color:var(--amber2); }
+  .link-inner { margin-top:0.7rem; padding:0.9rem 1.2rem; background:#fff; border:1.5px solid var(--border); border-radius:12px; display:flex; align-items:center; gap:1rem; flex-wrap:wrap; }
+  .link-inner code { font-size:0.78rem; color:var(--amber2); background:var(--bg); padding:4px 8px; border-radius:6px; word-break:break-all; flex:1; }
+
+  .badge-sorteado { background:#f0fdf4; color:#166534; border:1px solid #86efac; border-radius:20px; font-size:0.72rem; font-weight:700; padding:2px 8px; }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <h1>🎡 Painel Admin</h1>
+  <div class="actions">
+    <a href="/admin/logout" class="btn btn-ghost">Sair</a>
+  </div>
+</div>
+
+<!-- Link secreto da roleta — oculto até clicar -->
+<details class="link-secreto">
+  <summary>🔒 Ver link secreto da roleta</summary>
+  <div class="link-inner">
+    <code id="link-url">{{ roleta_url }}</code>
+    <button class="btn btn-amber btn-sm" onclick="copiarLink()">Copiar</button>
+    <a href="{{ roleta_url }}" target="_blank" class="btn btn-ghost btn-sm">Abrir ↗</a>
+  </div>
+</details>
+
+<!-- Stats -->
+<div class="stats">
+  <div class="stat-card">
+    <div class="num">{{ total }}</div>
+    <div class="lbl">Inscritos</div>
+  </div>
+  <div class="stat-card">
+    <div class="num">{{ sorteados|length }}</div>
+    <div class="lbl">Sorteados</div>
+  </div>
+  <div class="stat-card">
+    <div class="num">7</div>
+    <div class="lbl">Prêmios</div>
+  </div>
+</div>
+
+<!-- ── Inscritos ── -->
+<div class="section">
+  <h2>👥 Inscritos</h2>
+  <div class="search-bar">
+    <input type="text" id="busca" placeholder="🔍 Buscar por nome ou telefone..." onkeyup="filtrar()">
+  </div>
+
+  {% if clientes %}
+  <table id="tabela">
+    <thead>
+      <tr><th>#</th><th>Nome</th><th>Telefone</th><th>Inscrito em</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for c in clientes %}
+      <tr>
+        <td class="num-col">{{ loop.index }}</td>
+        <td><strong>{{ c.nome }}</strong></td>
+        <td class="tel-col">{{ c.telefone[:2] }}{{ c.telefone[2:7] }}-{{ c.telefone[7:] }}</td>
+        <td class="date-col">{{ c.criado_em }}</td>
+        <td class="action-col">
+          <form method="POST" action="/admin/remover/{{ c.id }}" onsubmit="return confirm('Remover {{ c.nome }}?')">
+            <button type="submit" class="btn btn-danger btn-sm">✕</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty">Nenhum inscrito ainda. Compartilhe o link de cadastro!</div>
+  {% endif %}
+</div>
+
+<!-- ── Sorteados ── -->
+<div class="section">
+  <h2>🏆 Sorteados</h2>
+
+  {% if sorteados %}
+  <table>
+    <thead>
+      <tr><th>#</th><th>Nome</th><th>Telefone</th><th>Prêmio</th><th>Sorteado em</th></tr>
+    </thead>
+    <tbody>
+      {% for s in sorteados %}
+      <tr>
+        <td class="num-col">{{ loop.index }}</td>
+        <td><strong>{{ s.nome }}</strong></td>
+        <td class="tel-col">{{ s.telefone[:2] }}{{ s.telefone[2:7] }}-{{ s.telefone[7:] }}</td>
+        <td class="premio-col">{{ s.premio }}</td>
+        <td class="date-col">{{ s.sorteado_em }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div style="margin-top:1rem; text-align:right;">
+    <form method="POST" action="/admin/limpar-sorteados" onsubmit="return confirm('Limpar histórico de sorteados?')" style="display:inline;">
+      <button type="submit" class="btn btn-danger btn-sm">🗑 Limpar sorteados</button>
+    </form>
+  </div>
+
+  {% else %}
+  <div class="empty">Nenhum sorteio realizado ainda.</div>
+  {% endif %}
+</div>
+
+<!-- Danger zone -->
+<div class="danger-zone">
+  <div>
+    <p>⚠️ Limpar todos os inscritos e sorteados</p>
+    <span>Esta ação não pode ser desfeita.</span>
+  </div>
+  <form method="POST" action="/admin/limpar" onsubmit="return confirm('Apaga TODOS os inscritos e sorteados. Continuar?')">
+    <button type="submit" class="btn btn-danger">🗑 Limpar tudo</button>
+  </form>
+</div>
+
+<script>
+function filtrar() {
+  const termo = document.getElementById('busca').value.toLowerCase();
+  document.querySelectorAll('#tabela tbody tr').forEach(tr => {
+    const nome = tr.querySelector('td:nth-child(2)').textContent.toLowerCase();
+    const tel  = tr.querySelector('td:nth-child(3)').textContent.toLowerCase();
+    tr.style.display = (nome.includes(termo) || tel.includes(termo)) ? '' : 'none';
+  });
+}
+
+function copiarLink() {
+  const url = document.getElementById('link-url').textContent.trim();
+  navigator.clipboard.writeText(url).then(() => {
+    const btn = event.target;
+    const orig = btn.textContent;
+    btn.textContent = '✓ Copiado!';
+    setTimeout(() => btn.textContent = orig, 2000);
+  });
+}
+</script>
+</body>
+</html>

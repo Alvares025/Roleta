@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inscrição – Sorteio de Prêmios</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;900&display=swap');
+
+  :root {
+    --amber:  #F5A000;
+    --amber2: #E07800;
+    --amber3: #FFB733;
+    --bg:     #FFF8EE;
+    --text:   #1A0F00;
+    --text2:  #6B4200;
+    --border: #F0D09A;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Nunito', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 15% 10%, rgba(245,160,0,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse at 85% 90%, rgba(224,120,0,0.10) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .card {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 24px;
+    padding: 2.5rem 2.8rem;
+    max-width: 460px;
+    width: 100%;
+    box-shadow: 0 8px 40px rgba(224,120,0,0.10);
+    position: relative;
+    z-index: 1;
+    text-align: center;
+  }
+
+  .icon { font-size: 3rem; margin-bottom: 0.5rem; }
+
+  h1 {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 2.4rem;
+    letter-spacing: 3px;
+    color: var(--amber2);
+    line-height: 1;
+    margin-bottom: 0.4rem;
+  }
+
+  .subtitle {
+    color: var(--text2);
+    font-size: 0.95rem;
+    margin-bottom: 2rem;
+  }
+
+  .field {
+    text-align: left;
+    margin-bottom: 1.2rem;
+  }
+
+  label {
+    display: block;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--text2);
+    margin-bottom: 0.4rem;
+    letter-spacing: 0.5px;
+  }
+
+  input[type="text"],
+  input[type="tel"] {
+    width: 100%;
+    padding: 0.85rem 1.1rem;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    color: var(--text);
+    background: var(--bg);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+
+  input:focus {
+    border-color: var(--amber);
+    box-shadow: 0 0 0 3px rgba(245,160,0,0.15);
+  }
+
+  .hint {
+    font-size: 0.75rem;
+    color: var(--border);
+    margin-top: 0.3rem;
+  }
+
+  button[type="submit"] {
+    width: 100%;
+    padding: 0.95rem;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.5rem;
+    letter-spacing: 3px;
+    background: linear-gradient(135deg, var(--amber2), var(--amber));
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 4px 18px rgba(224,120,0,0.30);
+    transition: transform 0.15s, box-shadow 0.15s;
+    margin-top: 0.4rem;
+  }
+
+  button[type="submit"]:hover {
+    transform: scale(1.02);
+    box-shadow: 0 6px 24px rgba(224,120,0,0.45);
+  }
+
+  .msg-sucesso {
+    background: #f0fdf4;
+    border: 1.5px solid #86efac;
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    color: #166534;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 1.4rem;
+  }
+
+  .msg-erro {
+    background: #fff7ed;
+    border: 1.5px solid var(--amber3);
+    border-radius: 12px;
+    padding: 0.85rem 1.2rem;
+    color: var(--amber2);
+    font-weight: 700;
+    font-size: 0.92rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .footer {
+    margin-top: 1.5rem;
+    font-size: 0.78rem;
+    color: var(--border);
+  }
+
+  .btn-novo {
+    width: 100%;
+    padding: 0.8rem;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.3rem;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, #6B4200, #E07800);
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+
+  .btn-novo:hover { transform: scale(1.02); }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="icon">🎡</div>
+  <h1>Sorteio de Prêmios</h1>
+  <p class="subtitle">Preencha os dados abaixo para participar!</p>
+
+  {% if mensagem %}
+    <div class="msg-sucesso">{{ mensagem }}</div>
+    <form method="GET" action="/">
+      <button type="submit" class="btn-novo">RETORNAR AO MENU</button>
+    </form>
+  {% else %}
+    {% if erro %}
+      <div class="msg-erro">⚠️ {{ erro }}</div>
+    {% endif %}
+
+    <form method="POST">
+      <div class="field">
+        <label for="nome">Nome completo</label>
+        <input
+          type="text"
+          id="nome"
+          name="nome"
+          placeholder="Seu nome completo"
+          maxlength="80"
+          value="{{ form.nome or '' }}"
+          autofocus
+          required
+        >
+      </div>
+
+      <div class="field">
+        <label for="telefone">Número de telefone</label>
+        <input
+          type="tel"
+          id="telefone"
+          name="telefone"
+          placeholder="(11) 91234-5678"
+          maxlength="20"
+          value="{{ form.telefone or '' }}"
+          required
+        >
+        <p class="hint">Informe com DDD · será usado apenas para contato em caso de premiação</p>
+      </div>
+
+      <button type="submit">PARTICIPAR</button>
+    </form>
+  {% endif %}
+
+  <p class="footer">Boa sorte a todos os participantes 🍀</p>
+</div>
+
+<script>
+  // Máscara de telefone automática
+  const tel = document.getElementById('telefone');
+  if (tel) {
+    tel.addEventListener('input', () => {
+      let v = tel.value.replace(/\D/g, '').slice(0, 11);
+      if (v.length <= 10) {
+        v = v.replace(/^(\d{2})(\d{4})(\d{0,4})/, '($1) $2-$3');
+      } else {
+        v = v.replace(/^(\d{2})(\d{5})(\d{0,4})/, '($1) $2-$3');
+      }
+      tel.value = v;
+    });
+  }
+</script>
+</body>
+</html>
